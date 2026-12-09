@@ -24,6 +24,21 @@ with open(file_path, "a") as file:
     file.write("\nWatermelon")
 
 # --------------------------
+# 追加（Tell）
+# --------------------------
+# tell() 返回的是文件中的位置（以字节为单位），不一定等于行数
+with open(file_path, "r") as file:
+    print(file.tell())
+
+    file.readline()
+
+    print(file.tell())
+
+    file.seek(0) #把指针移回文件开头
+
+    print(file.tell())
+
+# --------------------------
 # 读取（Read）
 # --------------------------
 
