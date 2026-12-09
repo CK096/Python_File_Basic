@@ -35,7 +35,10 @@ print(type(data))      # <class 'str'>
 
 # readline() -> 一次只读一行
 with open(file_path, "r") as file:
-    data = file.readline() #没S 
+    data = file.readline() #没S 只读第一行 
+    data2 = file.readline() #没S 只读第二行
+    file.seek(0) #把指针移回文件开头
+    data3 = file.readline() #没S 读回第一行 因为seek(0)拉回去了
 
 print(type(data))      # <class 'str'>
 
