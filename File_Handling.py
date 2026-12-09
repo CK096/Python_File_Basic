@@ -43,7 +43,7 @@ print(type(data))      # <class 'str'>
 with open(file_path, "r") as file:
     data2 = file.readlines()
 
-print(type(data2))     # <class 'list'>
+print(type(data2))     # <class 'str'>
 
 # --------------------------
 # read()
