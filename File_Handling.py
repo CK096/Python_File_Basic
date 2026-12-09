@@ -33,6 +33,12 @@ with open(file_path, "r") as file:
 
 print(type(data))      # <class 'str'>
 
+# readline() -> 一次只读一行
+with open(file_path, "r") as file:
+    data = file.readline() #没S 
+
+print(type(data))      # <class 'str'>
+
 # readlines() -> 一次读取全部内容（List）
 with open(file_path, "r") as file:
     data2 = file.readlines()
