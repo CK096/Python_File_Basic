@@ -1,10 +1,8 @@
-# Python CSV Module
+# Python CSV Module Notes
 
 ## 1. 什么是 CSV？
 
-CSV = Comma-Separated Values（逗号分隔值）。
-
-CSV 是一种用来储存表格资料的文件格式。
+CSV = Comma-Separated Values（逗号分隔值），用于储存表格资料。
 
 例如 `students.csv`：
 
@@ -15,13 +13,7 @@ Mary,92
 Tom,76
 ```
 
-每一行代表一笔资料，每个逗号代表不同的字段。
-
----
-
-## 2. Import CSV
-
-Python 有内置的 `csv` 模块，不需要额外安装。
+导入模块：
 
 ```python
 import csv
@@ -29,16 +21,14 @@ import csv
 
 ---
 
-# Part 1：Reading CSV（读取 CSV）
+## 2. Reading CSV（读取）
 
-## 3. csv.reader()
+### csv.reader()
 
-使用 `csv.reader()` 读取 CSV 文件。
+逐行读取 CSV，每一行返回一个 List。
 
 ```python
-import csv
-
-with open("students.csv", "r") as file:
+with open("students.csv", "r", newline="") as file:
     reader = csv.reader(file)
 
     for row in reader:
@@ -51,301 +41,110 @@ with open("students.csv", "r") as file:
 ['name', 'score']
 ['Alex', '85']
 ['Mary', '92']
-['Tom', '76']
 ```
 
-### 重点
+### next(reader)
 
-- `csv.reader(file)`：创建 CSV 读取器。
-- `for row in reader`：逐行读取资料。
-- 每一行都会变成一个 List。
-- CSV 读取出来的资料默认是 String。
-
-例如：
+跳过 Header（第一行标题）。
 
 ```python
-['Alex', '85']
-```
+reader = csv.reader(file)
+next(reader)
 
-`85` 仍然是 String，需要使用 `int()` 转换。
-
----
-
-## 4. next(reader)
-
-`next(reader)` 用来手动读取下一行。
-
-CSV 通常第一行是 Header（标题）。
-
-例如：
-
-```csv
-name,score
-Alex,85
-Mary,92
-Tom,76
-```
-
-如果不需要 Header，可以使用：
-
-```python
-import csv
-
-with open("students.csv", "r") as file:
-    reader = csv.reader(file)
-
-    next(reader)
-
-    for row in reader:
-        print(row)
-```
-
-输出：
-
-```python
-['Alex', '85']
-['Mary', '92']
-['Tom', '76']
-```
-
-### 注意
-
-`next(reader)` 应该放在 `for` Loop 之前。
-
-错误示范：
-
-```python
 for row in reader:
-    next(reader)
     print(row)
 ```
 
-这样会额外读取下一行，导致部分资料被跳过。
+注意：`next(reader)` 应放在 Loop 之前。
 
 ---
 
-# Part 2：CSV 转换成 Dictionary
+## 3. DictReader（读取成 Dictionary）
 
-## 5. CSV + Dictionary
-
-假设 CSV 内容：
-
-```csv
-name,score
-Alex,85
-Mary,92
-Tom,76
-```
-
-目标 Dictionary：
+`csv.DictReader()` 会自动使用 Header 作为 Dictionary 的 Key。
 
 ```python
-{
-    "Alex": 85,
-    "Mary": 92,
-    "Tom": 76
-}
+with open("students.csv", "r", newline="") as file:
+    reader = csv.DictReader(file)
+
+    for row in reader:
+        name = row["name"]
+        score = int(row["score"])
+        print(name, score)
 ```
 
-代码：
+不需要使用 `next(reader)`。
 
-```python
-import csv
+| reader | DictReader |
+|---|---|
+| 返回 List | 返回 Dictionary |
+| `row[0]` | `row["name"]` |
+| `row[1]` | `row["score"]` |
+| 手动跳过 Header | 自动处理 Header |
 
-def load_students():
-    student = {}
-
-    with open("students.csv", "r") as file:
-        reader = csv.reader(file)
-        next(reader)
-
-        for row in reader:
-            name = row[0]
-            score = int(row[1])
-
-            student[name] = score
-
-    return student
-
-
-result = load_students()
-print(result)
-```
-
-输出：
-
-```python
-{
-    'Alex': 85,
-    'Mary': 92,
-    'Tom': 76
-}
-```
-
-### 重点
-
-```python
-name = row[0]
-score = int(row[1])
-```
-
-因为每一行都是 List：
-
-```python
-['Alex', '85']
-```
-
-所以：
-
-- `row[0]` = Alex
-- `row[1]` = 85（String）
-
-需要使用 `int()` 转换数字。
-
-### Dictionary 添加资料
-
-可以使用：
-
-```python
-student.update({name: score})
-```
-
-也可以使用更简洁的写法：
-
-```python
-student[name] = score
-```
-
-两种都可以。
+注意：读取出来的数字默认仍然是 String，需要使用 `int()` 转换。
 
 ---
 
-# Part 3：Writing CSV（写入 CSV）
+## 4. Writing CSV（写入）
 
-## 6. csv.writer()
-
-使用 `csv.writer()` 创建 CSV 写入器。
-
-```python
-import csv
-
-with open("students.csv", "w", newline="") as file:
-    writer = csv.writer(file)
-
-    writer.writerow(["name", "score"])
-    writer.writerow(["Alex", 85])
-    writer.writerow(["Mary", 92])
-```
-
-生成的 CSV：
-
-```csv
-name,score
-Alex,85
-Mary,92
-```
-
-### 重点
-
-`csv.writer(file)`：创建 CSV 写入器。
-
-`writer.writerow()`：写入一行资料。
-
-例如：
-
-```python
-writer.writerow(["Alex", 85])
-```
-
-会写入：
-
-```csv
-Alex,85
-```
-
----
-
-## 7. writerow() vs writerows()
-
-### writerow()
-
-一次写入一行。
-
-```python
-writer.writerow(["Alex", 85])
-writer.writerow(["Mary", 92])
-```
-
-### writerows()
-
-一次写入多行。
+### csv.writer()
 
 ```python
 students = [
     ["name", "score"],
     ["Alex", 85],
-    ["Mary", 92],
-    ["Tom", 76]
+    ["Mary", 92]
 ]
 
-writer.writerows(students)
-```
-
-输出：
-
-```csv
-name,score
-Alex,85
-Mary,92
-Tom,76
-```
-
-### 两者区别
-
-| 方法 | 用途 |
-|---|---|
-| `writerow()` | 写入一行 |
-| `writerows()` | 写入多行 |
-
-`writerows()` 接收一个包含多行资料的 Iterable，通常使用 List。
-
----
-
-# Part 4：CSV File Modes
-
-## 8. "r"、"w"、"a"
-
-打开 CSV 文件时，可以选择不同模式。
-
-| Mode | 用途 | 说明 |
-|---|---|---|
-| `"r"` | Read | 读取文件 |
-| `"w"` | Write | 写入并覆盖原本内容 |
-| `"a"` | Append | 在文件末尾追加内容 |
-
-### Write 模式
-
-```python
 with open("students.csv", "w", newline="") as file:
     writer = csv.writer(file)
-    writer.writerow(["Alex", 85])
+    writer.writerows(students)
 ```
 
-注意：`"w"` 会覆盖原本的资料。
+常用方法：
 
-### Append 模式
+- `writer.writerow()`：写入一行。
+- `writer.writerows()`：写入多行。
+
+### csv.DictWriter()
+
+直接写入 Dictionary。
 
 ```python
-with open("students.csv", "a", newline="") as file:
-    writer = csv.writer(file)
-    writer.writerow(["Tom", 76])
+students = [
+    {"name": "Alex", "score": 85},
+    {"name": "Mary", "score": 92}
+]
+
+with open("students.csv", "w", newline="") as file:
+    writer = csv.DictWriter(
+        file,
+        fieldnames=["name", "score"]
+    )
+
+    writer.writeheader()
+    writer.writerows(students)
 ```
 
-注意：`"a"` 不会删除原本的资料，而是在末尾追加。
+重要方法：
+
+- `fieldnames`：指定 Column 名称和顺序。
+- `writeheader()`：写入 Header。
+- `writerow()`：写入一个 Dictionary。
+- `writerows()`：写入多个 Dictionary。
 
 ---
 
-## 9. newline=""
+## 5. File Modes（文件模式）
+
+| Mode | 用途 |
+|---|---|
+| `"r"` | 读取文件 |
+| `"w"` | 写入，覆盖原本内容 |
+| `"a"` | 追加资料 |
+
+### newline=""
 
 写入 CSV 时，建议使用：
 
@@ -353,145 +152,197 @@ with open("students.csv", "a", newline="") as file:
 with open("students.csv", "w", newline="") as file:
 ```
 
-`newline=""` 可以避免部分系统在 CSV 写入时出现额外空白行。
+`newline=""` 是 Python CSV 模块推荐的文件打开方式。
 
-这是 Python CSV 文件读写时常见的写法。
+**为什么需要它？**
+
+Python 的文本文件处理默认会进行换行符转换。如果不设置 `newline=""`，在某些系统（特别是 Windows）写入 CSV 时，可能出现额外的空白行。
+
+使用 `newline=""` 可以让 CSV 模块自行处理换行符，避免这类问题。
+
+注意：
+
+- `newline=""` 不代表没有换行。
+- `writerow()` 仍然会正常写入新的一行。
+- 读取 CSV 时也建议使用 `newline=""`。
+
+### newline 参数简单理解
+
+| 写法 | 意思 |
+|---|---|
+| `newline=None` | 默认换行转换 |
+| `newline=""` | 不进行额外的换行转换，由 CSV 模块处理 |
+| `newline="\n"` | 指定换行符为 LF |
 
 ---
 
-# Part 5：Dictionary + CSV
+## 6. CSV Advanced Parameters
 
-## 10. Dictionary 的 items()
+### delimiter
 
-假设有一个 Dictionary：
-
-```python
-students = {
-    "Alex": 85,
-    "Mary": 92,
-    "Tom": 76
-}
-```
-
-使用 `.items()`：
+改变分隔符，默认是逗号。
 
 ```python
-for name, score in students.items():
-    print(name, score)
+reader = csv.reader(file, delimiter="|")
 ```
 
-输出：
+例如：
 
 ```text
-Alex 85
-Mary 92
-Tom 76
+Alex|85
+Mary|92
 ```
 
-`.items()` 可以同时取得 Dictionary 的 Key 和 Value。
+### quotechar
 
-这在之后把 Dictionary 保存成 CSV 时非常有用。
+指定引用文字的引号，默认是双引号。
+
+```python
+reader = csv.reader(file, quotechar='"')
+```
+
+可以正确处理字段中包含的逗号。
+
+例如：
+
+```csv
+Alex,"Likes apples, bananas"
+```
+
+### skipinitialspace
+
+跳过分隔符后面的空格。
+
+```python
+reader = csv.reader(file, skipinitialspace=True)
+```
+
+例如：
+
+```csv
+Alex, 85
+```
+
+读取后：
+
+```python
+['Alex', '85']
+```
 
 ---
 
-# Part 6：常见错误
+## 7. CSV Data Cleaning（资料清理）
 
-## 11. 忘记转换数据类型
-
-错误：
+使用 `strip()` 清除字符串两端的空格。
 
 ```python
-score = row[1]
+name = row[0].strip()
+score = int(row[1].strip())
 ```
 
-这样取得的是 String。
+注意：
 
-如果需要进行数学计算：
-
-```python
-score = int(row[1])
-```
-
-## 12. next(reader) 放错位置
-
-错误：
-
-```python
-for row in reader:
-    next(reader)
-```
-
-正确：
-
-```python
-next(reader)
-
-for row in reader:
-    print(row)
-```
-
-## 13. 忘记 newline=""
-
-建议写入 CSV 时使用：
-
-```python
-with open("students.csv", "w", newline="") as file:
-```
-
-## 14. 混淆 writerow() 和 writerows()
-
-```python
-writer.writerow(["Alex", 85])
-```
-
-一次写入一行。
-
-```python
-writer.writerows(students)
-```
-
-一次写入多行。
+- `skipinitialspace=True`：处理分隔符后面的空格。
+- `strip()`：清除字符串两端的空格。
 
 ---
 
-# Part 7：Quick Reference
+## 8. Exception Handling（异常处理）
+
+CSV 文件可能遇到不同错误。
+
+| Exception | 原因 |
+|---|---|
+| `FileNotFoundError` | 文件不存在 |
+| `ValueError` | 无法转换数字 |
+| `IndexError` | List Index 不存在 |
+
+多个 Exception 可以使用 Tuple：
+
+```python
+try:
+    score = int(row[1])
+
+except (ValueError, IndexError):
+    pass
+```
+
+CSV 综合异常处理：
+
+```python
+def load_students():
+    students = {}
+
+    try:
+        with open("students.csv", "r", newline="") as file:
+            reader = csv.reader(file)
+            next(reader)
+
+            for row in reader:
+                try:
+                    name = row[0].strip()
+                    score = int(row[1].strip())
+                    students[name] = score
+
+                except (ValueError, IndexError):
+                    continue
+
+        return students
+
+    except FileNotFoundError:
+        print("File Not Found")
+        return {}
+```
+
+两层 `try / except`：
+
+- 外层：处理文件错误。
+- 内层：处理每一行的资料错误。
+
+---
+
+## 9. Quick Reference
 
 | Function / Method | 用途 |
 |---|---|
-| `import csv` | 导入 CSV 模块 |
-| `csv.reader(file)` | 创建 CSV 读取器 |
-| `csv.writer(file)` | 创建 CSV 写入器 |
-| `next(reader)` | 手动读取下一行 |
-| `writer.writerow()` | 写入一行 |
-| `writer.writerows()` | 写入多行 |
-| `open("file.csv", "r")` | 读取 CSV |
-| `open("file.csv", "w")` | 覆盖并写入 CSV |
-| `open("file.csv", "a")` | 追加 CSV 资料 |
-| `newline=""` | 避免部分系统产生额外空白行 |
-| `.items()` | 同时取得 Dictionary 的 Key 和 Value |
+| `csv.reader()` | 读取 CSV → List |
+| `csv.DictReader()` | 读取 CSV → Dictionary |
+| `csv.writer()` | 写入 List |
+| `csv.DictWriter()` | 写入 Dictionary |
+| `next(reader)` | 读取并跳过一行 |
+| `writerow()` | 写入一行 |
+| `writerows()` | 写入多行 |
+| `writeheader()` | 写入 Header |
+| `fieldnames` | 指定 Column |
+| `newline=""` | 让 CSV 模块处理换行符 |
+| `delimiter` | 设置分隔符 |
+| `quotechar` | 设置引用字符 |
+| `skipinitialspace` | 跳过分隔符后的空格 |
+| `strip()` | 清除两端空格 |
 
 ---
 
-# Summary
+## Summary
 
-本章节学习了：
+本章节学习：
 
-1. CSV 文件的基本概念。
-2. `import csv`。
-3. `csv.reader()`。
-4. `next(reader)`。
-5. CSV 转换成 Dictionary。
-6. `csv.writer()`。
-7. `writerow()` 和 `writerows()`。
-8. `"r"`、`"w"`、`"a"`。
-9. `newline=""`。
-10. Dictionary 的 `.items()`。
+1. CSV 基础与 `import csv`
+2. `csv.reader()` 和 `csv.DictReader()`
+3. `csv.writer()` 和 `csv.DictWriter()`
+4. `writerow()`、`writerows()`、`writeheader()`
+5. 文件模式 `"r"`、`"w"`、`"a"`
+6. `newline=""` 换行符处理
+7. `delimiter`、`quotechar`、`skipinitialspace`
+8. CSV 数据清理
+9. CSV + Dictionary + Function
+10. CSV + try / except
 
-**核心概念：**
+**核心记忆：**
 
-- `csv.reader()` = 读取 CSV。
-- `csv.writer()` = 写入 CSV。
-- `writerow()` = 写入一行。
-- `writerows()` = 写入多行。
-- `next(reader)` = 手动读取下一行。
-- `Dictionary.items()` = 同时取得 Key 和 Value。
+- `reader` = List
+- `DictReader` = Dictionary
+- `writer` = 写入 List
+- `DictWriter` = 写入 Dictionary
+- `newline=""` = 让 CSV 模块正确处理换行符
+
+Python CSV Module — Completed.
